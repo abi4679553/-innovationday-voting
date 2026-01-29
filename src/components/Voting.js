@@ -4,75 +4,37 @@ function Voting({ user }) {
   const [selected, setSelected] = useState("");
   const [done, setDone] = useState(false);
 
-  useEffect(() => {
-    // check if this voter already voted
+  useEffect(()=>{
     const votedUsers = JSON.parse(localStorage.getItem("votedUsers")) || {};
-    if (votedUsers[user.voterId]) {
+    if(votedUsers[user.aadhaar]){
       setDone(true);
-      setSelected(votedUsers[user.voterId]);
+      setSelected(votedUsers[user.aadhaar]);
     }
   }, [user]);
 
-  const vote = () => {
-    if (!selected) {
-      alert("Select a candidate");
-      return;
-    }
-
+  const handleVote = () => {
+    if(!selected) return alert("Select a candidate");
     const votedUsers = JSON.parse(localStorage.getItem("votedUsers")) || {};
-    votedUsers[user.voterId] = selected;
-    localStorage.setItem("votedUsers", JSON.stringify(votedUsers));
+    votedUsers[user.aadhaar] = selected;
+    localStorage.setItem("votedUsers",JSON.stringify(votedUsers));
     setDone(true);
-    alert("✅ Vote submitted successfully");
-  };
+    alert("Vote Submitted ✅");
+  }
 
   return (
-    <div className="min-h-screen bg-gray-100 flex flex-col items-center p-6">
-
-      <h1 className="text-4xl font-bold text-pink-700 mb-4 text-center">
-        🗳️ Online Voting
-      </h1>
-      <p className="text-lg text-gray-600 mb-8 text-center">
-        Welcome, <span className="font-semibold">{user.name}</span>
-      </p>
-
-      <div className="grid md:grid-cols-3 gap-6 w-full max-w-5xl">
-        {["Candidate A", "Candidate B", "Candidate C"].map((c) => (
-          <div
-            key={c}
-            className={`bg-white rounded-2xl shadow-xl p-8 flex flex-col items-center transition transform ${
-              selected === c ? "ring-4 ring-pink-300 scale-105" : ""
-            }`}
-          >
-            <h2 className="text-2xl font-bold mb-4">{c}</h2>
-            <label className="flex items-center space-x-2 mt-2">
-              <input
-                type="radio"
-                name="vote"
-                value={c}
-                checked={selected === c}
-                onChange={(e) => setSelected(e.target.value)}
-                className="w-5 h-5"
-                disabled={done}
-              />
-              <span className="text-lg font-medium">{done && selected === c ? "✅ Selected" : "Select"}</span>
-            </label>
-          </div>
+    <div className="min-h-screen flex flex-col items-center justify-center bg-purple-50 p-6">
+      <h2 className="text-3xl font-bold text-purple-700 mb-4">Vote</h2>
+      <p className="mb-4 font-semibold">Welcome, {user.name}</p>
+      <div className="flex flex-col gap-3 w-full max-w-md">
+        {["Candidate A","Candidate B","Candidate C"].map(c=>(
+          <label key={c} className="bg-white p-4 rounded-lg shadow-md flex items-center gap-3">
+            <input type="radio" value={c} checked={selected===c} onChange={e=>setSelected(e.target.value)} disabled={done}/>
+            <span>{c}</span>
+          </label>
         ))}
       </div>
-
-      {!done ? (
-        <button
-          onClick={vote}
-          className="mt-10 bg-pink-600 text-white px-10 py-3 rounded-full font-bold hover:bg-pink-700 text-xl transition"
-        >
-          Submit Vote
-        </button>
-      ) : (
-        <p className="mt-10 text-2xl text-green-700 font-semibold">
-          ✅ You have already voted
-        </p>
-      )}
+      {!done && <button onClick={handleVote} className="mt-4 bg-purple-600 text-white py-2 px-6 rounded-lg">Submit Vote</button>}
+      {done && <p className="mt-4 text-green-700 font-bold">You have already voted ✅</p>}
     </div>
   );
 }
